@@ -973,8 +973,12 @@ def _form_odp():
     invoices = obtener_invoices()
     credits = obtener_credits()
 
-    pendientes_fc = [inv for inv in invoices if inv["saldo"] > 0]
-    pendientes_nc = [cred for cred in credits if cred["saldo"] > 0]
+    # > TOLERANCIA_SALDO (no > 0): un comprobante ya saldado por una ODP
+    # anterior puede quedar con un resto de centavos por redondeo, y sin
+    # este margen seguía apareciendo en el desplegable aunque no tuviera
+    # nada real para aplicar. Mismo criterio de "saldado" que en Balance.
+    pendientes_fc = [inv for inv in invoices if inv["saldo"] > TOLERANCIA_SALDO]
+    pendientes_nc = [cred for cred in credits if cred["saldo"] > TOLERANCIA_SALDO]
 
     # Combinar en lista única con tipo para identificarlos
     todos_pendientes = []
